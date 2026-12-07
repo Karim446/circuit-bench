@@ -2,11 +2,12 @@
 /* ================= Recruiter-focus lessons, written from scratch =================
    Rule for this file: every term is defined the first time it appears, each section builds only on
    earlier ones, and each lesson ends with a glossary (GLOSS, also searchable with Ctrl+K). */
+/* g() marks a term being defined in place; say() is a highlighted key line. Shared by lessons-core-*.js. */
+globalThis.g=t=>`<b class="gt">${t}</b>`;
+globalThis.say=s=>`<p class="key">${s}</p>`;
 (()=>{const T=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 const bitAt=t=>[1,1,0,1,0,0,1,0][Math.floor(t*8)%8]?1:-1;
 const eyeTraces=(levels,noise,n=28)=>{const s=[];for(let k=0;k<n;k++){const a=pick(levels),b=pick(levels),c=pick(levels),nz=()=>(Math.random()-.5)*2*noise;const pts=[];for(let i=0;i<=40;i++){const t=i/20;let y;if(t<1){y=a+(b-a)*(0.5-0.5*Math.cos(Math.PI*Math.min(1,t*1.6)));}else{const u=t-1;y=b+(c-b)*(0.5-0.5*Math.cos(Math.PI*Math.min(1,u*1.6)));}pts.push([t,y+nz()*0.3]);}s.push({pts,cls:'pl1',style:'stroke-width:1;opacity:.35'});}return s;};
-const g=(t,why='')=>`<b class="gt">${t}</b>`;   // a term being defined right here
-const say=s=>`<p class="key">${s}</p>`;
 
 /* ---------- interactive widgets ---------- */
 const W={
@@ -201,10 +202,14 @@ low_rx(["eth1 rx=-3.2 tx=-1.0", "eth3 rx=-12.4 tx=-1.1", "eth7 rx=-15.0 tx=0.2"]
  {h:'Traps interviewers like',html:`<ul><li><code>-7 // 2</code> is −4 and <code>-7 % 2</code> is 1.</li><li><code>list.sort()</code> returns None. <code>sorted()</code> returns a new list.</li><li>A list or dict used as a default argument is shared between calls.</li><li><code>b = a</code> names the same list. It is not a copy.</li><li><code>0.1 + 0.2 == 0.3</code> is False, because decimals are stored approximately. Compare floats with a tolerance or <code>math.isclose</code>.</li><li><code>"5" * 3</code> is "555".</li><li><code>d["missing"]</code> raises KeyError, while <code>d.get("missing")</code> returns None.</li><li>Lines read from a file keep their newline until you strip them.</li></ul>`}],
  terms:[['Value','A piece of data, such as 42 or "eth3"'],['Variable','A name pointing at a value'],['Type','The kind of value (int, float, str, bool, list, dict…)'],['Comment','Text after # that Python ignores'],['List','An ordered, changeable collection in square brackets'],['Index','A position in a list, counted from 0'],['Slice','A piece of a list, a[start:stop], start included and stop excluded'],['Mutable','Can be changed in place (lists, dicts, sets)'],['Immutable','Cannot be changed in place (numbers, strings, tuples)'],['String','Text'],['Method','A function attached to a value, called with a dot'],['f-string','A string with values in braces, f"{x}"'],['Indentation','Leading spaces that group lines into a block'],['Function','A named, reusable block of code'],['Arguments','Values passed into a function'],['Return','The value a function hands back'],['Default argument','A value used when the caller leaves an argument out'],['Dictionary (dict)','A key-to-value lookup table'],['Keys','The names you look values up by in a dict'],['Set','Unique items with no order'],['Tuple','An immutable list, in round brackets'],['List comprehension','Building a list in one line, [f(x) for x in xs if cond]'],['Exception','An error Python raises, which try/except can catch'],['Module','A file of ready-made code brought in with import'],['Bitwise operators','& | ^ ~ << >>, working on individual bits']]}];
 
-const GL=[];
-NEW.forEach(l=>{l.title=TOPICS.find(t=>t.id===l.id).name;
- const slug=s=>'g-'+l.id+'-'+s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+globalThis.GLOSS=globalThis.GLOSS||[];
+/* Adds the "Words in this lesson" section and registers each term for Ctrl+K search. */
+globalThis.glossarize=l=>{const slug=s=>'g-'+l.id+'-'+s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  l.sections.push({h:'Words in this lesson',html:`<p class="note">Every term defined above, in the order it first appears. Press Ctrl+K anywhere on the site to search them.</p><dl class="gloss">${l.terms.map(([t,d])=>`<div id="${slug(t)}"><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`});
- l.terms.forEach(([t,d])=>GL.push({t,d,id:l.id,lesson:l.title,anchor:slug(t)}));});
-globalThis.GLOSS=GL;
+ l.terms.forEach(([t,d])=>GLOSS.push({t,d,id:l.id,lesson:l.title,anchor:slug(t)}));};
+/* Replaces an existing lesson's text from scratch. A section's w can be the index of a section in the
+   old lesson, to keep that section's interactive diagram. */
+globalThis.rewriteLesson=(id,o)=>{const l=LESSONS.find(x=>x.id===id);if(!l)throw new Error('no lesson '+id);const old=l.sections;
+ l.sub=o.sub;l.lead=o.lead;l.terms=o.terms;l.sections=o.sections.map(s=>{const w=typeof s.w==='number'?old[s.w].w:s.w;if(typeof s.w==='number'&&!w)throw new Error(id+': old section '+s.w+' has no widget');return w?{h:s.h,html:s.html,w}:{h:s.h,html:s.html};});glossarize(l);};
+NEW.forEach(l=>{l.title=TOPICS.find(t=>t.id===l.id).name;glossarize(l);});
 LESSONS.unshift(...NEW);})();
