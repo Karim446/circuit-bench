@@ -128,6 +128,7 @@ function palItems(){if(PAL)return PAL;const it=[],add=(t,sub,go,body='')=>it.pus
  add('Calculator','Tool',()=>toggleCalc(true));add('Whiteboard','Tool',()=>toggleWB(true));add('Sync, offline and display size','Tool',()=>toggleSync(true));add('Switch theme (auto / light / dark)','Tool',cycleTheme);
  TOPICS.forEach(t=>add('Practice '+t.name,'Practice topic',()=>practiceTopic(t.id)));
  LESSONS.forEach(l=>{add(l.title,'Lesson',goto('#learn/'+l.id));l.sections.forEach(s=>{const h=txt(s.h);add(h,'Lesson · '+l.title,()=>{location.hash='#learn/'+l.id;setTimeout(()=>{const e=[...document.querySelectorAll('#lesson h3')].find(x=>x.textContent.trim()===h);if(e)e.scrollIntoView({block:'start'});},120);},txt(s.html));});});
+ (globalThis.GLOSS||[]).forEach(x=>add(x.t,'Glossary · '+x.lesson,()=>{location.hash='#learn/'+x.id;setTimeout(()=>{const e=document.getElementById(x.anchor);if(e){e.scrollIntoView({block:'center'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1800);}},150);},x.d));
  TOPICS.forEach(t=>(FORMULAS[t.id]||[]).forEach(f=>add(f,'Formula · '+t.name,goto('#learn/'+t.id))));
  CHEAT.forEach(c=>add(c[0],'Cheatsheet',()=>{location.hash='#cheat';setTimeout(()=>{const e=[...document.querySelectorAll('#cheat .ccard h3')].find(x=>x.textContent.trim()===txt(c[0]));if(e){e.scrollIntoView({block:'center'});e.parentElement.classList.add('flash');setTimeout(()=>e.parentElement.classList.remove('flash'),1500);}},120);},txt(c[1])));
  EXPLAIN.forEach(x=>add(txt(x[2]),'Explain out loud',goto('#interview/x/'+x[0])));

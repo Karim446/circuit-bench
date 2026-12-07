@@ -374,3 +374,12 @@ svg text.rg-l{font-size:12px;text-anchor:middle;fill:var(--ink2)}
 .asklist{padding-left:22px;display:flex;flex-direction:column;gap:12px}
 .asklist li b{display:block;font-weight:600}
 .asklist .note{display:block;margin-top:2px}
+/* from-scratch lessons: defined terms and glossary */
+.lesson .gt{font-weight:600;background:linear-gradient(transparent 62%,var(--panel) 62%)}
+.gloss{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:8px 0 0;max-width:72ch;border-top:1px solid var(--line)}
+.gloss>div{display:grid;grid-template-columns:minmax(120px,230px) minmax(0,1fr);gap:4px 16px;padding:8px 4px;border-bottom:1px solid var(--line);scroll-margin-top:140px}
+.gloss dt{font-weight:600;margin:0}
+.gloss dd{margin:0;color:var(--ink2)}
+.gloss>div.flash{background:var(--panel);outline:2px solid var(--probe);outline-offset:-2px;border-radius:4px}
+@media (max-width:600px){.gloss>div{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.lesson table{display:block;overflow-x:auto;max-width:100%}}
